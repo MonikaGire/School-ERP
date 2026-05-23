@@ -1,0 +1,32 @@
+# Maven / Java
+school-erp-backend/target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+
+# Node / Frontend
+school-erp-frontend/node_modules/
+school-erp-frontend/dist/
+school-erp-frontend/.env
+school-erp-frontend/.env.local
+school-erp-frontend/.env.*.local
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local tool configs
+.claude/
+.refact/

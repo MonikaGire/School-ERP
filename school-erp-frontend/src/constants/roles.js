@@ -1,0 +1,26 @@
+export const ROLES = {
+  SUPER_ADMIN: 'SUPER_ADMIN',
+  ADMIN: 'ADMIN',
+  TEACHER: 'TEACHER',
+  STUDENT: 'STUDENT',
+  PARENT: 'PARENT',
+  ACCOUNTANT: 'ACCOUNTANT',
+  LIBRARIAN: 'LIBRARIAN',
+  TRANSPORT_MANAGER: 'TRANSPORT_MANAGER',
+  HR_MANAGER: 'HR_MANAGER',
+}
+
+export const ROLE_LABELS = {
+  SUPER_ADMIN: 'Super Admin',
+  ADMIN: 'Admin',
+  TEACHER: 'Teacher',
+  STUDENT: 'Student',
+  PARENT: 'Parent',
+  ACCOUNTANT: 'Accountant',
+  LIBRARIAN: 'Librarian',
+  TRANSPORT_MANAGER: 'Transport Manager',
+  HR_MANAGER: 'HR Manager',
+}
+
+export const ADMIN_ROLES = [ROLES.SUPER_ADMIN, ROLES.ADMIN]
+export const TEACHING_ROLES = [ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.TEACHER]

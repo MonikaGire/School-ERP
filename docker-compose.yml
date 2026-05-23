@@ -1,0 +1,79 @@
+version: '3.9'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: school-erp-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: school_erp_db
+      MYSQL_USER: ${MYSQL_USER:-schoolerp}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-schoolerp123}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./school-erp-backend/src/main/resources/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    command: >
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+      --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-rootpassword}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - school-erp-net
+
+  backend:
+    build:
+      context: ./school-erp-backend
+      dockerfile: Dockerfile
+    container_name: school-erp-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: school_erp_db
+      DB_USERNAME: ${MYSQL_USER:-schoolerp}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-schoolerp123}
+      JWT_SECRET: ${JWT_SECRET:-404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+      CORS_ORIGINS: http://localhost,http://localhost:80,http://frontend
+    ports:
+      - "8080:8080"
+    volumes:
+      - uploads_data:/app/uploads
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    networks:
+      - school-erp-net
+
+  frontend:
+    build:
+      context: ./school-erp-frontend
+      dockerfile: Dockerfile
+    container_name: school-erp-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+    networks:
+      - school-erp-net
+
+volumes:
+  mysql_data:
+  uploads_data:
+
+networks:
+  school-erp-net:
+    driver: bridge
